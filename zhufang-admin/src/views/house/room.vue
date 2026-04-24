@@ -104,8 +104,8 @@
         <el-table-column prop="decoration" label="装修" width="80" align="center" />
         <el-table-column prop="status" label="状态" width="80" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : row.status === 2 ? 'warning' : 'danger'" size="small">
-              {{ row.status === 1 ? '可租' : row.status === 2 ? '已租' : '不可租' }}
+            <el-tag :type="getRoomStatusTag(row.status)" size="small">
+              {{ getRoomStatusText(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -115,11 +115,11 @@
               编辑
             </el-button>
             <el-button
-              :type="row.status === 1 ? 'text' : 'text'"
+              :type="row.status === ROOM_STATUS.AVAILABLE ? 'text' : 'text'"
               size="small"
               @click="handleToggleStatus(row)"
             >
-              {{ row.status === 1 ? '设为不可租' : '设为可租' }}
+              {{ row.status === ROOM_STATUS.AVAILABLE ? '设为不可租' : '设为可租' }}
             </el-button>
             <el-button
               type="text"
@@ -289,8 +289,8 @@
         </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-radio-group v-model="form.status">
-            <el-radio :value="1">可租</el-radio>
-            <el-radio :value="0">不可租</el-radio>
+            <el-radio :value="ROOM_STATUS.AVAILABLE">可租</el-radio>
+            <el-radio :value="ROOM_STATUS.NOT_AVAILABLE">不可租</el-radio>
           </el-radio-group>
         </el-form-item>
       </el-form>
@@ -313,6 +313,7 @@ import {
 } from '@/api/room'
 import { getApartmentList } from '@/api/apartment'
 import { getAttributeByType } from '@/api/attribute'
+import { getRoomStatusText, getRoomStatusTag, ROOM_STATUS } from '@/utils/constants'
 
 export default {
   name: 'Room',
@@ -349,7 +350,7 @@ export default {
         orientation: '',
         decoration: '',
         description: '',
-        status: 1
+        status: ROOM_STATUS.AVAILABLE
       },
       rules: {
         apartmentId: [{ required: true, message: '请选择公寓', trigger: 'change' }],
@@ -436,8 +437,8 @@ export default {
       this.dialogVisible = true
     },
     async handleToggleStatus(row) {
-      const status = row.status === 1 ? 0 : 1
-      const action = status === 1 ? '设为可租' : '设为不可租'
+      const status = row.status === ROOM_STATUS.AVAILABLE ? ROOM_STATUS.NOT_AVAILABLE : ROOM_STATUS.AVAILABLE
+      const action = status === ROOM_STATUS.AVAILABLE ? '设为可租' : '设为不可租'
       try {
         await this.$confirm(`确定要${action}吗？`, '提示', {
           confirmButtonText: '确定',
@@ -495,7 +496,7 @@ export default {
         orientation: '',
         decoration: '',
         description: '',
-        status: 1
+        status: ROOM_STATUS.AVAILABLE
       }
     }
   }

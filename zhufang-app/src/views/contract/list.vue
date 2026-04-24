@@ -22,8 +22,8 @@
           >
             <div class="card-header">
               <span class="contract-no">{{ item.contractNo }}</span>
-              <van-tag :type="getStatusType(item.status)">
-                {{ getStatusText(item.status) }}
+              <van-tag :type="getLeaseStatusTag(item.status)">
+                {{ getLeaseStatusText(item.status) }}
               </van-tag>
             </div>
             <div class="card-body">
@@ -103,6 +103,7 @@
 
 <script>
 import { getMyContracts, renewContract, applyTermination } from '@/api/lease'
+import { getLeaseStatusText, getLeaseStatusTag, getPaymentCycleText } from '@/utils/constants'
 
 export default {
   name: 'ContractList',
@@ -143,38 +144,6 @@ export default {
     this.loadContracts()
   },
   methods: {
-    getStatusText(status) {
-      const map = {
-        0: '待审批',
-        1: '已审批',
-        2: '履约中',
-        3: '续约中',
-        4: '退租申请',
-        5: '退租中',
-        6: '已退租',
-        7: '已拒绝',
-        8: '已取消'
-      }
-      return map[status] || '未知'
-    },
-    getStatusType(status) {
-      const map = {
-        0: 'warning',
-        1: 'primary',
-        2: 'success',
-        3: 'primary',
-        4: 'warning',
-        5: 'warning',
-        6: 'default',
-        7: 'danger',
-        8: 'danger'
-      }
-      return map[status] || 'default'
-    },
-    getPaymentCycleText(cycle) {
-      const map = { 1: '月付', 3: '季付', 6: '半年付', 12: '年付' }
-      return map[cycle] || '月付'
-    },
     async loadContracts() {
       this.loading = true
       try {

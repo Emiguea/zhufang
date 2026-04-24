@@ -62,6 +62,9 @@ export default {
       defaultImage: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20apartment%20room%20interior&image_size=square_hd'
     }
   },
+  activated() {
+    this.loadHistory()
+  },
   mounted() {
     this.loadHistory()
   },
@@ -71,10 +74,19 @@ export default {
       return dayjs(time).format('MM-DD HH:mm')
     },
     async loadHistory() {
+      if (this.loading) return
+      
       this.loading = true
       try {
         const res = await getMyHistory()
-        this.historyList = res.data || []
+        const newData = res.data || []
+        
+        if (this.historyList.length === 0) {
+          this.historyList = newData
+        } else {
+          this.historyList.splice(0, this.historyList.length, ...newData)
+        }
+        
         this.finished = true
       } catch (error) {
         console.error(error)
@@ -96,7 +108,7 @@ export default {
         })
         await clearAllHistory()
         this.$toast.success('已清空历史记录')
-        this.loadHistory()
+        this.historyList.splice(0, this.historyList.length)
       } catch (error) {
         console.log(error)
       }

@@ -49,8 +49,8 @@
             :alt="room.roomNumber"
           />
           <div class="room-status">
-            <van-tag :type="room.status === 1 ? 'success' : 'warning'">
-              {{ getStatusText(room.status) }}
+            <van-tag :type="getRoomStatusTag(room.status)">
+              {{ getRoomStatusText(room.status) }}
             </van-tag>
           </div>
         </div>
@@ -83,6 +83,7 @@
 
 <script>
 import { getAvailableRooms } from '@/api/room'
+import { getRoomStatusText, getRoomStatusTag } from '@/utils/constants'
 
 export default {
   name: 'Home',
@@ -93,9 +94,15 @@ export default {
       roomList: [],
       loading: false,
       finished: false,
-      pageNum: 1,
-      pageSize: 10,
       defaultImage: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20apartment%20room%20interior&image_size=square_hd'
+    }
+  },
+  computed: {
+    getRoomStatusText() {
+      return getRoomStatusText
+    },
+    getRoomStatusTag() {
+      return getRoomStatusTag
     }
   },
   watch: {
@@ -116,19 +123,27 @@ export default {
       }
     }
   },
+  activated() {
+    this.loadRooms()
+  },
   mounted() {
     this.loadRooms()
   },
   methods: {
-    getStatusText(status) {
-      const map = { 1: '可租', 2: '已租', 0: '不可租' }
-      return map[status] || '未知'
-    },
     async loadRooms() {
+      if (this.loading || this.finished) return
+      
       this.loading = true
       try {
         const res = await getAvailableRooms()
-        this.roomList = res.data || []
+        const newData = res.data || []
+        
+        if (this.roomList.length === 0) {
+          this.roomList = newData
+        } else {
+          this.roomList.splice(0, this.roomList.length, ...newData)
+        }
+        
         this.finished = true
       } catch (error) {
         console.error(error)

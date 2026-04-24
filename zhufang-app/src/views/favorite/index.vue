@@ -67,15 +67,27 @@ export default {
       defaultImage: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20apartment%20room%20interior&image_size=square_hd'
     }
   },
+  activated() {
+    this.loadFavorites()
+  },
   mounted() {
     this.loadFavorites()
   },
   methods: {
     async loadFavorites() {
+      if (this.loading) return
+      
       this.loading = true
       try {
         const res = await getMyFavorites()
-        this.favoriteList = res.data || []
+        const newData = res.data || []
+        
+        if (this.favoriteList.length === 0) {
+          this.favoriteList = newData
+        } else {
+          this.favoriteList.splice(0, this.favoriteList.length, ...newData)
+        }
+        
         this.finished = true
       } catch (error) {
         console.error(error)
@@ -97,7 +109,11 @@ export default {
         })
         await removeFavorite(item.id)
         this.$toast.success('已取消收藏')
-        this.loadFavorites()
+        
+        const index = this.favoriteList.findIndex(i => i.id === item.id)
+        if (index > -1) {
+          this.favoriteList.splice(index, 1)
+        }
       } catch (error) {
         console.log(error)
       }

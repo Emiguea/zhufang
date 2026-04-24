@@ -34,8 +34,8 @@
       <van-cell title="押金" :value="'¥' + room.deposit" />
       <van-cell title="房屋状态">
         <template #value>
-          <van-tag :type="room.status === 1 ? 'success' : 'warning'">
-            {{ getStatusText(room.status) }}
+          <van-tag :type="getRoomStatusTag(room.status)">
+            {{ getRoomStatusText(room.status) }}
           </van-tag>
         </template>
       </van-cell>
@@ -78,7 +78,7 @@
         </div>
       </div>
       <van-button
-        v-if="room.status === 1"
+        v-if="room.status === ROOM_STATUS.AVAILABLE"
         type="primary"
         class="action-btn"
         @click="goAppointment"
@@ -91,7 +91,7 @@
         class="action-btn"
         disabled
       >
-        {{ getStatusText(room.status) }}
+        {{ getRoomStatusText(room.status) }}
       </van-button>
     </div>
   </div>
@@ -101,6 +101,7 @@
 import { getRoomDetail } from '@/api/room'
 import { toggleFavorite, checkFavorite } from '@/api/favorite'
 import { addHistory } from '@/api/history'
+import { getRoomStatusText, getRoomStatusTag, ROOM_STATUS } from '@/utils/constants'
 
 export default {
   name: 'RoomDetail',
@@ -129,10 +130,6 @@ export default {
     this.loadRoomDetail()
   },
   methods: {
-    getStatusText(status) {
-      const map = { 1: '可租', 2: '已租', 0: '不可租' }
-      return map[status] || '未知'
-    },
     async loadRoomDetail() {
       const id = this.$route.params.id
       try {

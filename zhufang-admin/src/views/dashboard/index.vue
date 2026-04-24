@@ -54,8 +54,8 @@
             <el-table-column prop="appointmentTime" label="时间" width="100" />
             <el-table-column label="状态" width="80">
               <template #default="{ row }">
-                <el-tag :type="getStatusType(row.status)" size="mini">
-                  {{ getStatusText(row.status) }}
+                <el-tag :type="getAppointmentStatusTag(row.status)" size="mini">
+                  {{ getAppointmentStatusText(row.status) }}
                 </el-tag>
               </template>
             </el-table-column>
@@ -109,8 +109,8 @@
             <el-table-column prop="endDate" label="结束日期" width="100" />
             <el-table-column label="状态" width="100">
               <template #default="{ row }">
-                <el-tag :type="getContractStatusType(row.status)" size="mini">
-                  {{ getContractStatusText(row.status) }}
+                <el-tag :type="getLeaseStatusTag(row.status)" size="mini">
+                  {{ getLeaseStatusText(row.status) }}
                 </el-tag>
               </template>
             </el-table-column>
@@ -126,6 +126,7 @@ import { getApartmentList } from '@/api/apartment'
 import { getRoomPage } from '@/api/room'
 import { getAppointmentPage } from '@/api/appointment'
 import { getContractPage } from '@/api/lease'
+import { getAppointmentStatusText, getAppointmentStatusTag, getLeaseStatusText, getLeaseStatusTag, APPOINTMENT_STATUS, LEASE_STATUS, ROOM_STATUS } from '@/utils/constants'
 
 export default {
   name: 'Dashboard',
@@ -157,9 +158,9 @@ export default {
         const roomRes = await getRoomPage({ pageNum: 1, pageSize: 1000 })
         const rooms = roomRes.data || []
         this.stats.roomCount = roomRes.total || rooms.length
-        this.stats.availableRooms = rooms.filter(r => r.status === 1).length
+        this.stats.availableRooms = rooms.filter(r => r.status === ROOM_STATUS.AVAILABLE).length
 
-        const contractRes = await getContractPage({ pageNum: 1, pageSize: 1000, status: 2 })
+        const contractRes = await getContractPage({ pageNum: 1, pageSize: 1000, status: LEASE_STATUS.ACTIVE })
         this.stats.activeContracts = contractRes.total || (contractRes.data?.length || 0)
       } catch (error) {
         console.error(error)
@@ -167,7 +168,7 @@ export default {
     },
     async loadPendingAppointments() {
       try {
-        const res = await getAppointmentPage({ pageNum: 1, pageSize: 5, status: 0 })
+        const res = await getAppointmentPage({ pageNum: 1, pageSize: 5, status: APPOINTMENT_STATUS.PENDING })
         this.pendingAppointments = res.data || []
       } catch (error) {
         console.error(error)
@@ -175,7 +176,7 @@ export default {
     },
     async loadPendingAudits() {
       try {
-        const res = await getContractPage({ pageNum: 1, pageSize: 5, status: 0 })
+        const res = await getContractPage({ pageNum: 1, pageSize: 5, status: LEASE_STATUS.PENDING_AUDIT })
         this.pendingAudits = res.data || []
       } catch (error) {
         console.error(error)
@@ -188,28 +189,6 @@ export default {
       } catch (error) {
         console.error(error)
       }
-    },
-    getStatusText(status) {
-      const map = { 0: '待确认', 1: '已确认', 2: '已完成', 3: '已取消' }
-      return map[status] || '未知'
-    },
-    getStatusType(status) {
-      const map = { 0: 'warning', 1: 'primary', 2: 'success', 3: 'danger' }
-      return map[status] || 'info'
-    },
-    getContractStatusText(status) {
-      const map = {
-        0: '待审批', 1: '已审批', 2: '履约中', 3: '续约中',
-        4: '退租申请', 5: '退租中', 6: '已退租', 7: '已拒绝', 8: '已取消'
-      }
-      return map[status] || '未知'
-    },
-    getContractStatusType(status) {
-      const map = {
-        0: 'warning', 1: 'primary', 2: 'success', 3: 'primary',
-        4: 'warning', 5: 'warning', 6: 'info', 7: 'danger', 8: 'danger'
-      }
-      return map[status] || 'info'
     },
     goAppointment() {
       this.$router.push('/appointment/list')

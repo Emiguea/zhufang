@@ -40,8 +40,8 @@
             :alt="room.roomNumber"
           />
           <div class="room-status">
-            <van-tag :type="room.status === 1 ? 'success' : 'warning'">
-              {{ getStatusText(room.status) }}
+            <van-tag :type="getRoomStatusTag(room.status)">
+              {{ getRoomStatusText(room.status) }}
             </van-tag>
           </div>
         </div>
@@ -68,6 +68,7 @@
 
 <script>
 import { getRoomPage } from '@/api/room'
+import { getRoomStatusText, getRoomStatusTag, ROOM_STATUS } from '@/utils/constants'
 
 export default {
   name: 'Search',
@@ -125,10 +126,6 @@ export default {
     }
   },
   methods: {
-    getStatusText(status) {
-      const map = { 1: '可租', 2: '已租', 0: '不可租' }
-      return map[status] || '未知'
-    },
     resetSearch() {
       this.roomList = []
       this.pageNum = 1
@@ -159,7 +156,7 @@ export default {
         const params = {
           pageNum: this.pageNum,
           pageSize: this.pageSize,
-          status: 1
+          status: ROOM_STATUS.AVAILABLE
         }
 
         if (this.filterData.roomType) {

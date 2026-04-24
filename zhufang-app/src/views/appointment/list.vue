@@ -22,8 +22,8 @@
           >
             <div class="card-header">
               <span class="apartment-name">{{ item.apartmentName || '公寓' }} - {{ item.roomNumber }}</span>
-              <van-tag :type="getStatusType(item.status)">
-                {{ getStatusText(item.status) }}
+              <van-tag :type="getAppointmentStatusTag(item.status)">
+                {{ getAppointmentStatusText(item.status) }}
               </van-tag>
             </div>
             <div class="card-body">
@@ -81,6 +81,7 @@
 
 <script>
 import { getMyAppointments, cancelAppointment } from '@/api/appointment'
+import { getAppointmentStatusText, getAppointmentStatusTag } from '@/utils/constants'
 
 export default {
   name: 'AppointmentList',
@@ -123,14 +124,6 @@ export default {
     this.loadAppointments()
   },
   methods: {
-    getStatusText(status) {
-      const map = { 0: '待确认', 1: '已确认', 2: '已完成', 3: '已取消' }
-      return map[status] || '未知'
-    },
-    getStatusType(status) {
-      const map = { 0: 'warning', 1: 'primary', 2: 'success', 3: 'danger' }
-      return map[status] || 'default'
-    },
     async loadAppointments() {
       this.loading = true
       try {

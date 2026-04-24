@@ -69,8 +69,8 @@
         </el-table-column>
         <el-table-column prop="status" label="状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
+            <el-tag :type="getLeaseStatusTag(row.status)" size="small">
+              {{ getLeaseStatusText(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -81,7 +81,7 @@
               详情
             </el-button>
             <el-button
-              v-if="row.status === 2"
+              v-if="row.status === LEASE_STATUS.ACTIVE"
               type="text"
               size="small"
               @click="handleViewPayments(row)"
@@ -89,7 +89,7 @@
               租金
             </el-button>
             <el-button
-              v-if="row.status === 2"
+              v-if="row.status === LEASE_STATUS.ACTIVE"
               type="text"
               size="small"
               class="text-warning"
@@ -122,8 +122,8 @@
       <el-descriptions :column="2" border>
         <el-descriptions-item label="合同编号">{{ contractDetail.contractNo }}</el-descriptions-item>
         <el-descriptions-item label="状态">
-          <el-tag :type="getStatusType(contractDetail.status)" size="small">
-            {{ getStatusText(contractDetail.status) }}
+          <el-tag :type="getLeaseStatusTag(contractDetail.status)" size="small">
+            {{ getLeaseStatusText(contractDetail.status) }}
           </el-tag>
         </el-descriptions-item>
         <el-descriptions-item label="公寓">{{ contractDetail.apartmentName }}</el-descriptions-item>
@@ -173,8 +173,8 @@
         <el-table-column prop="paidTime" label="支付时间" width="180" />
         <el-table-column prop="status" label="状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : row.status === 2 ? 'danger' : 'warning'" size="small">
-              {{ row.status === 1 ? '已支付' : row.status === 2 ? '已逾期' : '待支付' }}
+            <el-tag :type="getPaymentStatusTag(row.status)" size="small">
+              {{ getPaymentStatusText(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -186,6 +186,7 @@
 <script>
 import { getContractPage, getContractDetail, completeContract } from '@/api/lease'
 import { getPaymentsByContract } from '@/api/payment'
+import { getLeaseStatusText, getLeaseStatusTag, LEASE_STATUS, getPaymentStatusText, getPaymentStatusTag } from '@/utils/constants'
 
 export default {
   name: 'Contract',
@@ -213,20 +214,6 @@ export default {
     this.loadData()
   },
   methods: {
-    getStatusText(status) {
-      const map = {
-        0: '待审批', 1: '已审批', 2: '履约中', 3: '续约中',
-        4: '退租申请', 5: '退租中', 6: '已退租', 7: '已拒绝', 8: '已取消'
-      }
-      return map[status] || '未知'
-    },
-    getStatusType(status) {
-      const map = {
-        0: 'warning', 1: 'primary', 2: 'success', 3: 'primary',
-        4: 'warning', 5: 'warning', 6: 'info', 7: 'danger', 8: 'danger'
-      }
-      return map[status] || 'info'
-    },
     async loadData() {
       this.loading = true
       try {

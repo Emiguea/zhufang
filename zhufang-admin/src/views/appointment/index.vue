@@ -59,8 +59,8 @@
         <el-table-column prop="remark" label="备注" min-width="150" />
         <el-table-column prop="status" label="状态" width="100" align="center">
           <template #default="{ row }">
-            <el-tag :type="getStatusType(row.status)" size="small">
-              {{ getStatusText(row.status) }}
+            <el-tag :type="getAppointmentStatusTag(row.status)" size="small">
+              {{ getAppointmentStatusText(row.status) }}
             </el-tag>
           </template>
         </el-table-column>
@@ -68,7 +68,7 @@
         <el-table-column label="操作" width="180" align="center" fixed="right">
           <template #default="{ row }">
             <el-button
-              v-if="row.status === 0"
+              v-if="row.status === APPOINTMENT_STATUS.PENDING"
               type="text"
               size="small"
               class="text-success"
@@ -77,7 +77,7 @@
               确认
             </el-button>
             <el-button
-              v-if="row.status === 1"
+              v-if="row.status === APPOINTMENT_STATUS.CONFIRMED"
               type="text"
               size="small"
               class="text-primary"
@@ -86,7 +86,7 @@
               完成
             </el-button>
             <el-button
-              v-if="row.status === 0 || row.status === 1"
+              v-if="row.status === APPOINTMENT_STATUS.PENDING || row.status === APPOINTMENT_STATUS.CONFIRMED"
               type="text"
               size="small"
               class="text-danger"
@@ -116,6 +116,7 @@
 <script>
 import { getAppointmentPage, confirmAppointment, completeAppointment, cancelAppointment } from '@/api/appointment'
 import { getApartmentList } from '@/api/apartment'
+import { getAppointmentStatusText, getAppointmentStatusTag, APPOINTMENT_STATUS } from '@/utils/constants'
 
 export default {
   name: 'Appointment',
@@ -140,14 +141,6 @@ export default {
     this.loadData()
   },
   methods: {
-    getStatusText(status) {
-      const map = { 0: '待确认', 1: '已确认', 2: '已完成', 3: '已取消' }
-      return map[status] || '未知'
-    },
-    getStatusType(status) {
-      const map = { 0: 'warning', 1: 'primary', 2: 'success', 3: 'danger' }
-      return map[status] || 'info'
-    },
     async loadApartmentList() {
       try {
         const res = await getApartmentList()
